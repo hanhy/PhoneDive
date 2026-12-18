@@ -21,7 +21,8 @@ enum LLMProvider: String, CaseIterable, Identifiable {
 final class LLMSettings: ObservableObject {
     static let shared = LLMSettings()
     static let openRouterURL = "https://openrouter.ai/api/v1"
-    static let defaultModel = ""
+    static let defaultModel = ProviderHTTPClient.bailianFlash
+    static let beijingURL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     /// Fast OpenRouter transcription models, first is the default.
     static let voiceModels = [
         "openai/whisper-large-v3-turbo",
@@ -68,8 +69,9 @@ final class LLMSettings: ObservableObject {
     private init() {
         let provider = LLMProvider(rawValue: defaults.string(forKey: "llmProvider") ?? "") ?? .custom
         self.provider = provider
-        customURL = defaults.string(forKey: "llmCustomURL") ?? ""
-        model = defaults.string(forKey: "agentModelID.\(provider.rawValue)") ?? Self.defaultModel
+        let initialURL = defaults.string(forKey: "llmCustomURL") ?? Self.beijingURL
+        customURL = initialURL
+        model = defaults.string(forKey: "agentModelID.\(provider.rawValue)") ?? (provider == .custom && initialURL == Self.beijingURL ? Self.defaultModel : "")
         maxSteps = defaults.object(forKey: "agentMaxSteps") as? Int ?? PhoneStepBudget.initial
         systemPrompt = defaults.string(forKey: "agentSystemPrompt") ?? Self.defaultSystemPrompt
         apiKey = Keychain.get("apiKey.\(provider.rawValue)") ?? ""
@@ -103,6 +105,7 @@ final class LLMSettings: ObservableObject {
     /// nil when the agent can run; otherwise what to fix in Settings.
     var problem: String? {
         if let url = URL(string: baseURL), url.host != nil, ["https", "http"].contains(url.scheme ?? "") {} else { return "请填写有效的 http(s) 接口地址。" }
+        if let host = URL(string: baseURL)?.host, ProviderHTTPClient.isBailian(host), apiKey.isEmpty { return "请在模型配置里填写百炼 API Key。" }
         if provider == .openRouter && apiKey.isEmpty { return "Add an OpenRouter API key in Settings." }
         if model.trimmingCharacters(in: .whitespaces).isEmpty { return "请先选择支持视觉与工具调用的模型。" }
         return nil

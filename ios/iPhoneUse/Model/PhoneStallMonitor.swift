@@ -58,6 +58,25 @@ struct PhoneStallMonitor {
             return fallback == other.fallback
         }
     }
+    // The scientific calculator keeps its entire keypad static while digits change.
+    // Sample just its portrait readout, excluding the status bar and notifications.
+    private var calculator = false
+    private var readout: [UInt8]?
+    private func calculatorReadout(_ frame: PhoneFrame) -> [UInt8]? {
+        guard calculator, frame.height > frame.width,
+              let source = CGImageSourceCreateWithData(frame.data as CFData, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              let crop = image.cropping(to: CGRect(x: 0, y: Double(image.height) * 0.19,
+                  width: Double(image.width), height: Double(image.height) * 0.11)) else { return nil }
+        var bytes = [UInt8](repeating: 0, count: 180 * 42)
+        let ok = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: 180, height: 42, bitsPerComponent: 8,
+                bytesPerRow: 180, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0) else { return false }
+            ctx.draw(crop, in: CGRect(x: 0, y: 0, width: 180, height: 42))
+            return true
+        }
+        return ok ? bytes : nil
+    }
     private var previous: Snapshot?
     private var attempted: String?
     private var attemptedGrounding = false
@@ -73,6 +92,10 @@ struct PhoneStallMonitor {
     mutating func record(_ name: String, arguments: Data) {
         guard ["tap", "tap_text", "tap_target", "tap_visual_target", "long_press", "swipe", "swipe_up", "swipe_down", "type", "replace_text", "press_key", "open_app", "home", "wait", "confirmed_action"].contains(name) else { return }
         let args = (try? JSONSerialization.jsonObject(with: arguments)) as? [String: Any] ?? [:]
+        if name == "open_app" || name == "home" || name == "confirmed_action" {
+            calculator = name == "open_app" && args["bundle_id"] as? String == "com.apple.calculator"
+            readout = nil
+        }
         let detail = args.filter { ["x", "y", "id", "target", "bundle_id", "key"].contains($0.key) }.map { $0.key + "=" + String(describing: $0.value) }.sorted().joined(separator: " ")
         attemptedGrounding = ["tap", "tap_text", "tap_target", "tap_visual_target", "long_press", "confirmed_action"].contains(name)
         attempted = name + (detail.isEmpty ? "" : " " + detail)
@@ -81,7 +104,14 @@ struct PhoneStallMonitor {
         let current = Snapshot(frame)
         defer { previous = current; attempted = nil; attemptedGrounding = false }
         guard let previous else { return false }
-        if !current.samePage(as: previous) { unchangedActions = 0; unchangedGroundings = 0; recentActions = []; return false }
+        let next = calculatorReadout(frame)
+        var digitChange = false
+        if attemptedGrounding, let readout, let next {
+            let changed = zip(readout, next).filter { abs(Int($0) - Int($1)) > 42 }.count
+            digitChange = changed >= 10 && changed < next.count / 3
+        }
+        readout = next
+        if digitChange || !current.samePage(as: previous) { unchangedActions = 0; unchangedGroundings = 0; recentActions = []; return false }
         guard let attempted else { return false }
         unchangedActions += 1
         if attemptedGrounding { unchangedGroundings += 1 }

@@ -563,7 +563,8 @@ final class PhoneAgent: ObservableObject {
             let apps = try device.getAllApps()
             var runtimeConfig = config
             runtimeConfig.reviewsCompletion = true
-            runtimeConfig.systemPrompt += "\n\nInstalled apps:\n" + apps.map { "\($0.value): \($0.key)" }.sorted().joined(separator: "\n")
+            // Resolve app names on device. Never append the installed-app inventory to a request.
+            runtimeConfig.systemPrompt += "\nFor open_app use a known bundle ID (Calculator: com.apple.calculator) or the exact app display name in bundle_id. Names are resolved locally."
             let callbacks = PhoneHarnessCallbacks(capture: {
                 let image = try Self.shrink(device.agentScreenshot(jpeg: false), width: config.jev != nil || UserDefaults.standard.string(forKey: "benchmarkActor") != nil ? 640 : 450)
                 return PhoneFrame(data: image.data, width: image.size.width, height: image.size.height,
@@ -649,7 +650,14 @@ final class PhoneAgent: ObservableObject {
                           PhoneVisualFreshness.matches(region: CGRect(x: x, y: y, width: w, height: h), before: frame, current: current) else { throw PhoneHarnessError.staleScreen }
                 }
                 let result: String
-                if name == "confirmed_action" {
+                if name == "open_app" {
+                    guard let requested = args["bundle_id"] as? String, !requested.isEmpty else { throw PhoneHarnessError.invalidArguments }
+                    let matches = apps.filter { $0.value.localizedCaseInsensitiveCompare(requested) == .orderedSame }
+                    let bundle = apps[requested] != nil ? requested : (matches.count == 1 ? matches.first?.key : nil)
+                    guard let bundle else { throw PhoneHarnessError.invalidArguments }
+                    try device.agentLaunch(bundleID: bundle)
+                    result = "Opened requested app"
+                } else if name == "confirmed_action" {
                     guard let bundle = args["bundle_id"] as? String, apps[bundle] != nil,
                           let action = args["action"] as? String, ["tap", "long_press", "type", "replace_text", "press_key"].contains(action),
                           let inner = args["arguments"] as? [String: Any] else { throw PhoneHarnessError.invalidArguments }

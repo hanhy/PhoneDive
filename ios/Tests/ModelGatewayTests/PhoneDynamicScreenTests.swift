@@ -4,10 +4,11 @@ import ImageIO
 @testable import RoubaoModel
 
 final class PhoneDynamicScreenTests: XCTestCase {
-    func frame(banner: UInt8, target: UInt8 = 140, changeProducts: Bool = false) -> PhoneFrame {
+    func frame(banner: UInt8, target: UInt8 = 140, changeProducts: Bool = false, digit: UInt8 = 0) -> PhoneFrame {
         var pixels = [UInt8](repeating: 230, count: 32*64)
         for y in 0..<18 { for x in 0..<32 { pixels[y*32+x] = banner } }
         for y in 45..<51 { for x in 22..<28 { pixels[y*32+x] = target } }
+        for y in 15..<18 { for x in 26..<29 { pixels[y*32+x] = digit } }
         if changeProducts { for y in 25..<64 { for x in 0..<32 { pixels[y*32+x] = 30 } } }
         let provider = CGDataProvider(data: Data(pixels) as CFData)!
         let cg = CGImage(width: 32, height: 64, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: 32, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: 0), provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
@@ -20,6 +21,20 @@ final class PhoneDynamicScreenTests: XCTestCase {
             text.append(.init(id: "t\(i)", text: "静态控件\(i)", x: x, y: y, width: 80, height: 20, confidence: 1))
         }
         return .init(data: data as Data, width: 640, height: 1387, text: text)
+    }
+    func testCalculatorRecognizesReadoutChangeButStillDetectsRepeatedMisses() {
+        var monitor = PhoneStallMonitor()
+        let a = frame(banner: 0), b = frame(banner: 0, digit: 255)
+        _ = monitor.observe(a)
+        monitor.record("open_app", arguments: Data(#"{"bundle_id":"com.apple.calculator"}"#.utf8))
+        _ = monitor.observe(a)
+        for f in [b, a, b] {
+            monitor.record("tap", arguments: Data())
+            _ = monitor.observe(f)
+            XCTAssertEqual(monitor.unchangedGroundings, 0)
+        }
+        for _ in 0..<2 { monitor.record("tap", arguments: Data()); _ = monitor.observe(b) }
+        XCTAssertTrue(monitor.requiresMultimodal)
     }
     func testAnimatedBannerCannotResetTwoFailureDetection() {
         let a=frame(banner: 0),b=frame(banner: 255),c=frame(banner: 80)

@@ -209,6 +209,16 @@ private struct LLMSettingsView: View {
                 if settings.provider == .custom {
                     TextField("接口地址", text: $settings.customURL, prompt: Text(verbatim: "https://…/v1"))
                         .keyboardType(.URL)
+                    if settings.model != ProviderHTTPClient.bailianFlash {
+                        Button("选择 DeepSeek V4.1 Flash 1214（仅填模型名）") {
+                            settings.model = ProviderHTTPClient.bailianFlash
+                            testMessage = nil
+                        }
+                    }
+                    if URL(string: settings.baseURL)?.host?.lowercased() == ProviderHTTPClient.tokenPlanHost {
+                        Text("这是百炼 Token Plan 地址。套餐限制自定义应用直接调用，请确认使用范围。普通百炼 API 使用独立密钥，可能另行计费。")
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
                 }
                 SecureField("API Key", text: $settings.apiKey,
                             prompt: Text(settings.provider == .custom ? "API Key（本地服务可留空）" : "API Key"))
@@ -216,6 +226,8 @@ private struct LLMSettingsView: View {
             } footer: {
                 if settings.provider == .openRouter {
                     Link("Get an OpenRouter key", destination: Links.openRouterKeys)
+                } else if settings.baseURL == LLMSettings.beijingURL {
+                    Text("百炼北京 · 按量计费。使用同地域普通 API Key。执行时屏幕截图与指令会发往百炼。")
                 } else {
                     Text("支持具有视觉和工具调用能力的兼容接口；Key 仅存储在本机钥匙串。")
                 }

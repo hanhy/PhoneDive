@@ -49,7 +49,7 @@ struct ShortcutsGuideView: View {
             } header: {
                 Text("Deep link")
             } footer: {
-                Text("Opening this link starts a new session with the prompt. URL-encode the prompt; in Shortcuts, use the \u{201C}Open URLs\u{201D} action.")
+                Text("Opening this link fills a draft for your review. URL-encode the prompt; in Shortcuts, use the \u{201C}Open URLs\u{201D} action.")
             }
         }
         .navigationTitle("快捷指令与链接")

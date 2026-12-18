@@ -358,7 +358,7 @@ BC2000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.0.0;
-				ROUBAO_BUNDLE_ID = com.roubao.ios;
+				ROUBAO_BUNDLE_ID = com.phonedive.local.pocket;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -384,7 +384,7 @@ BC2000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 2.0.0;
-				ROUBAO_BUNDLE_ID = com.roubao.ios;
+				ROUBAO_BUNDLE_ID = com.phonedive.local.pocket;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 5.0;
@@ -402,7 +402,7 @@ BC2000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				VPN_ENTITLEMENTS_YES = iPhoneUse/iPhoneUse.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iPhoneUse/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "肉包";
+				INFOPLIST_KEY_CFBundleDisplayName = PhoneDive;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keeps the agent running in the background while it uses other apps.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Keeps the agent running in the background while it uses other apps.";
@@ -426,7 +426,7 @@ BC2000000000000000000003 = {isa = XCRemoteSwiftPackageReference; repositoryURL =
 				VPN_ENTITLEMENTS_YES = iPhoneUse/iPhoneUse.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iPhoneUse/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "肉包";
+				INFOPLIST_KEY_CFBundleDisplayName = PhoneDive;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Keeps the agent running in the background while it uses other apps.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Keeps the agent running in the background while it uses other apps.";

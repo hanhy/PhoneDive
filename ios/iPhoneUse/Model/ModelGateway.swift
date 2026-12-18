@@ -142,11 +142,47 @@ enum ModelGateway {
 // tool history does not require provider-specific reasoning_content fields.
 struct ProviderHTTPClient: HTTPClient {
     let base: any HTTPClient
+    static let bailianFlash = "deepseek-v4.1-flash-1214"
+    static let tokenPlanHost = "token-plan.cn-beijing.maas.aliyuncs.com"
+
+    static func isBailian(_ host: String) -> Bool {
+        let domain = host.lowercased()
+        return domain.hasSuffix(".maas.aliyuncs.com") ||
+            ["dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com"].contains(domain)
+    }
+
+    // Qwen cannot guarantee "required". Preserve single-tool checks by naming
+    // the tool. Never pick a phone action on behalf of a multi-tool planner.
+    static func adaptBailian(_ json: inout [String: Any], host: String) {
+        guard isBailian(host), let model = json["model"] as? String else { return }
+        if model == bailianFlash {
+            // DeepSeek supports required. Disable reasoning for screenshot turns
+            // because the phone sends tool history without reasoning_content.
+            json["enable_thinking"] = false
+            return
+        }
+        guard model.lowercased().hasPrefix("qwen"),
+              json["tool_choice"] as? String == "required",
+              let tools = json["tools"] as? [[String: Any]], !tools.isEmpty else { return }
+        if tools.count == 1, let fn = tools[0]["function"] as? [String: Any],
+           let name = fn["name"] as? String, !name.isEmpty {
+            json["tool_choice"] = ["type": "function", "function": ["name": name]] as [String: Any]
+            json["enable_thinking"] = false
+        } else {
+            json.removeValue(forKey: "tool_choice")
+        }
+    }
+
     func adjusted(_ request: HTTPRequest) throws -> HTTPRequest {
         var request = request
-        if request.url.host == "api.deepseek.com", let body = request.body,
+        if let host = request.url.host, host == "api.deepseek.com" || Self.isBailian(host),
+           let body = request.body,
            var json = try JSONSerialization.jsonObject(with: body) as? [String: Any] {
-            json["reasoning_effort"] = "none"
+            if host == "api.deepseek.com" {
+                json["reasoning_effort"] = "none"
+            } else {
+                Self.adaptBailian(&json, host: host)
+            }
             request.body = try JSONSerialization.data(withJSONObject: json)
         }
         return request

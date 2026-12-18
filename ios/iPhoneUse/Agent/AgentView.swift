@@ -73,7 +73,7 @@ struct AgentView: View {
                 ShortcutsGuideView().toolbar { Button("完成") { showShortcutsGuide = false } }
             }
         }
-        // iphoneuse://run?prompt=... starts a new session, like the Run Agent intent.
+        // iphoneuse://run?prompt=... prepares a draft for review.
         .onOpenURL { url in
             if CellularShortcut.handle(url) { return }
             if url.scheme == "iphoneuse", url.host() == "task" {
@@ -86,7 +86,8 @@ struct AgentView: View {
             showShortcutsGuide = false
             openRun = nil
             setMenu(false)
-            agent.run(prompt: linked)
+            prompt = linked
+            composerFocused = true
         }
         .task {
             do {
@@ -316,34 +317,47 @@ struct AgentView: View {
         composerEnabled && (voice.state == .recording || voice.state == .idle && !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
-    private var composer: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                TextField(agent.question == nil ? (openRun != nil || agent.conversationID != nil ? "继续追问，或告诉肉包如何修改" : "告诉肉包要完成的任务") : "输入你的答复", text: $prompt, axis: .vertical)
-                    .lineLimit(1...6)
-                    .focused($composerFocused)
-                    .frame(minHeight: 34)
-                    .padding(.leading, 6)
-                if voice.state != .idle {
-                    HStack(spacing: 5) {
-                        if voice.state == .transcribing || voice.state == .starting { ProgressView().controlSize(.mini) }
-                        Text(voice.state == .recording ? "正在识别，点麦克风结束后可修改" : "正在整理识别结果…")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
+    private var placeholder: String {
+        if agent.question != nil { return "输入你的答复" }
+        return openRun != nil || agent.conversationID != nil ? "继续追问，或修改任务" : "告诉 PhoneDive 要完成的任务"
+    }
+
+    private var composerField: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            TextField(placeholder, text: $prompt, axis: .vertical)
+                .lineLimit(1...6)
+                .focused($composerFocused)
+                .frame(minHeight: 34)
+                .padding(.leading, 6)
+            if voice.state != .idle {
+                HStack(spacing: 5) {
+                    if voice.state == .transcribing || voice.state == .starting { ProgressView().controlSize(.mini) }
+                    Text(voice.state == .recording ? "正在识别，点麦克风结束后可修改" : "正在整理识别结果…")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+
+    private var sendButton: some View {
+        Button(action: send) {
+            Image(systemName: voice.state == .recording ? "checkmark" : "arrow.up")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Color(.systemBackground))
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(canSend ? Color.primary : Color.secondary.opacity(0.4)))
+        }
+        .disabled(!canSend)
+        .accessibilityLabel(voice.state == .recording ? "结束录音并编辑" : (agent.question == nil ? "发送" : "发送答复"))
+    }
+
+    private var composerRow: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            composerField
             if composerEnabled {
                 MicButton(voice: voice, enabled: asr.available || (asr.provider == "openrouter" && llm.voiceAvailable)) { finishVoice(send: $0) }
             }
-            Button(action: send) {
-                Image(systemName: voice.state == .recording ? "checkmark" : "arrow.up")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Color(.systemBackground))
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(canSend ? Color.primary : Color.secondary.opacity(0.4)))
-            }
-            .disabled(!canSend)
-            .accessibilityLabel(voice.state == .recording ? "结束录音并编辑" : (agent.question == nil ? "发送" : "发送答复"))
+            sendButton
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 10)
@@ -351,11 +365,20 @@ struct AgentView: View {
         .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .onTapGesture { composerFocused = true }
         .glass(in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .sensoryFeedback(.start, trigger: voice.state) { _, new in new == .recording }
-        .sensoryFeedback(.stop, trigger: voice.state) { old, _ in old == .recording }
-        .sensoryFeedback(.error, trigger: voice.error) { _, new in new != nil }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
+    }
+
+    private var composerControls: some View {
+        composerRow
+            .sensoryFeedback(trigger: voice.state == .recording) { _, recording -> SensoryFeedback? in
+                recording ? .start : .stop
+            }
+            .sensoryFeedback(.error, trigger: voice.error, condition: { _, new in new != nil })
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
+    }
+
+    private var composer: some View {
+        composerControls
         .onChange(of: voice.state) { old, new in
             if new == .starting || (old == .idle && new == .recording) { voiceDraft.begin(prompt) }
             if old == .recording && new == .idle { composerFocused = true }
