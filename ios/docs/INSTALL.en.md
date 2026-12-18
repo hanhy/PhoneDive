@@ -39,8 +39,8 @@ If dependency compilation reports missing pkg-config, libusb, or OpenSSL, instal
 ## 3. Clone and build the native device library
 
 ```sh
-git clone https://github.com/Turbo1123/roubao.git
-cd roubao/ios
+git clone https://github.com/hanhy/PhoneDive.git
+cd PhoneDive/ios
 rustup target add aarch64-apple-ios
 scripts/build-idevice.sh
 ```

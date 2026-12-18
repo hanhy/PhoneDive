@@ -39,8 +39,8 @@ Xcode 安装路径不同时替换路径。依赖编译若提示 `pkg-config`、l
 ## 3. 克隆源码并编译设备库
 
 ```sh
-git clone https://github.com/Turbo1123/roubao.git
-cd roubao/ios
+git clone https://github.com/hanhy/PhoneDive.git
+cd PhoneDive/ios
 rustup target add aarch64-apple-ios
 scripts/build-idevice.sh
 ```

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="t d">
+<title id="t">PhoneDive · An iPhone AI agent</title>
+<desc id="d">A stylized calculator shows 1,234 multiplied by 5,678. The agent checks the result, 7,006,652.</desc>
+<defs>
+  <radialGradient id="sea" cx=".78" cy=".42" r=".84"><stop stop-color="#0a566c"/><stop offset=".48" stop-color="#0b2344"/><stop offset="1" stop-color="#060e20"/></radialGradient>
+  <linearGradient id="tide" x2="1" y2=".12"><stop stop-color="#487eff" stop-opacity="0"/><stop offset=".52" stop-color="#448aff"/><stop offset="1" stop-color="#54ffdd"/></linearGradient>
+  <linearGradient id="metal" x2=".6" y2="1"><stop stop-color="#e4fffd"/><stop offset=".32" stop-color="#4ecad1"/><stop offset=".65" stop-color="#2a4b73"/><stop offset="1" stop-color="#8ed4f5"/></linearGradient>
+  <linearGradient id="screen" x2=".22" y2="1"><stop stop-color="#192c49"/><stop offset="1" stop-color="#09111e"/></linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#b6eeff" opacity=".15"/></pattern>
+  <path id="wave" d="M-50 355 C260 282 410 532 697 285 S1000 65 1360 215" fill="none"/>
+  <g id="row" fill="#213752"><rect width="43" height="37" rx="17"/><rect x="51" width="43" height="37" rx="17"/><rect x="102" width="43" height="37" rx="17"/><rect x="153" width="43" height="37" rx="17" fill="#1a646e"/></g>
+</defs>
+<rect width="1280" height="440" rx="26" fill="url(#sea)"/>
+<rect x="22" y="16" width="1236" height="408" fill="url(#dots)"/>
+<g fill="none" stroke="#80f3f9" stroke-opacity=".19">
+  <circle cx="972" cy="220" r="254" stroke-dasharray="3 10"/><circle cx="972" cy="220" r="211"/>
+  <ellipse cx="972" cy="220" rx="350" ry="125" transform="rotate(-27 972 220)"/>
+</g>
+<g stroke="url(#tide)" stroke-width="1.2" opacity=".54">
+  <use xlink:href="#wave" transform="translate(0 0) rotate(0.00 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 7) rotate(-0.51 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 14) rotate(-1.02 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 21) rotate(-1.53 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 28) rotate(-2.04 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 35) rotate(-2.55 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 42) rotate(-3.06 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 49) rotate(-3.57 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 56) rotate(-4.08 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 63) rotate(-4.59 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 70) rotate(-5.10 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 77) rotate(-5.61 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 84) rotate(-6.12 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 91) rotate(-6.63 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 98) rotate(-7.14 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 105) rotate(-7.65 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 112) rotate(-8.16 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 119) rotate(-8.67 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 126) rotate(-9.18 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 133) rotate(-9.69 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 140) rotate(-10.20 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 147) rotate(-10.71 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 154) rotate(-11.22 700 285)"/>
+  <use xlink:href="#wave" transform="translate(0 161) rotate(-11.73 700 285)"/>
+</g>
+<g font-family="Helvetica Neue,Arial,sans-serif" fill="#f4faff">
+  <g transform="translate(78 84)">
+    <rect width="42" height="42" rx="13" fill="#60f6da"/>
+    <path d="M10 12 L21 21 32 12 M10 21 L21 30 32 21" stroke="#0b2234" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <text x="60" y="28" fill="#8affed" font-size="19" font-weight="600" letter-spacing="4">iPhone AI Agent</text>
+  </g>
+  <text x="70" y="243" font-weight="700" font-size="114" letter-spacing="-6">Phone<tspan fill="#6af7df">Dive</tspan></text>
+  <text x="80" y="302" font-size="29" fill="#d2e4fa">Read the screen. Tap. Verify.</text>
+  <text x="81" y="352" font-family="Menlo,monospace" font-size="16" letter-spacing="2" fill="#9bb7d6">SWIFT  /  RUST  /  COREDEVICE</text>
+  <g transform="translate(841 28) rotate(9 121 195)">
+    <rect x="9" y="12" width="242" height="392" rx="44" fill="#041129" opacity=".65"/>
+    <rect width="242" height="392" rx="44" fill="#040b14" stroke="url(#metal)" stroke-width="4"/>
+    <rect x="8" y="8" width="226" height="376" rx="37" fill="url(#screen)"/>
+    <rect x="85" y="17" width="72" height="17" rx="9" fill="#030912"/>
+    <text x="212" y="72" text-anchor="end" font-size="18" fill="#aac2d9">1,234 × 5,678</text>
+    <text x="213" y="116" text-anchor="end" font-size="39" font-weight="500">7,006,652</text>
+    <g transform="translate(23 139)" text-anchor="middle" font-size="18">
+      <use xlink:href="#row"/><use xlink:href="#row" y="45"/><use xlink:href="#row" y="90"/><use xlink:href="#row" y="135"/><use xlink:href="#row" y="180"/>
+      <text y="25"><tspan x="21">C</tspan><tspan x="72">±</tspan><tspan x="123">%</tspan><tspan x="174">÷</tspan></text>
+      <text y="70"><tspan x="21">7</tspan><tspan x="72">8</tspan><tspan x="123">9</tspan><tspan x="174">×</tspan></text>
+      <text y="115"><tspan x="21">4</tspan><tspan x="72">5</tspan><tspan x="123">6</tspan><tspan x="174">−</tspan></text>
+      <text y="160"><tspan x="21">1</tspan><tspan x="72">2</tspan><tspan x="123">3</tspan><tspan x="174">+</tspan></text>
+      <rect x="153" y="180" width="43" height="37" rx="17" fill="#61ffdb"/>
+      <text y="205"><tspan x="21">0</tspan><tspan x="72">.</tspan><tspan x="123">⌫</tspan><tspan x="174" fill="#07182c">=</tspan></text>
+      <circle cx="174" cy="198" r="29" stroke="#61ffdb" fill="none"/>
+      <circle cx="174" cy="198" r="37" stroke="#61ffdb" opacity=".4" fill="none"/>
+    </g>
+    <path d="M87 372h68" stroke="#92aec2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(1083 39)">
+    <rect width="168" height="54" rx="18" fill="#062c37" stroke="#5febd9"/>
+    <circle cx="28" cy="27" r="12" fill="#6af7df"/>
+    <path d="M22 27l4 4 8-9" fill="none" stroke="#093440" stroke-width="3"/>
+    <text x="52" y="34" font-size="19" fill="#98ffe9" font-weight="600">Verified</text>
+  </g>
+</g>
+</svg>
